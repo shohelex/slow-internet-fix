@@ -1,0 +1,5 @@
+# Machine-specific output, created when the tools run
+watchdog.log
+watchdog.log.old
+dashboard_server.log
+install_result.txt

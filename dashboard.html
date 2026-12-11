@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Internet Fix</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+    --s1: #257de0; --s2: #f47230;
+    --good: #0aac23; --warning: #fbb315; --serious: #f18a59; --critical: #dc3c3d;
+    --btn: #191919; --btn-ink: #ffffff; --wash: rgba(11,11,11,0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
+      --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+      --s1: #338ced; --s2: #e76624;
+      --btn: #efefef; --btn-ink: #0b0b0b; --wash: rgba(255,255,255,0.07);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  h1 { font-size: 20px; margin: 0; }
+  h2 { font-size: 15px; margin: 0 0 10px; }
+  .muted { color: var(--ink2); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .banner { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .badge { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 18px; flex: none; }
+  .badge.good { background: var(--good); } .badge.warn { background: var(--warning); color: #0b0b0b; }
+  .badge.bad { background: var(--critical); } .badge.off { background: var(--axis); }
+  .banner b { font-size: 16px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .tile .label { color: var(--ink2); font-size: 12px; }
+  .tile .value { font-size: 26px; font-weight: 600; line-height: 1.2; margin-top: 2px; }
+  .tile .value small { font-size: 13px; font-weight: 400; color: var(--ink2); }
+  .tile .sub { color: var(--ink2); font-size: 12px; margin-top: 2px; min-height: 17px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  @media (max-width: 480px) { .grid2 { grid-template-columns: 1fr; } }
+  .problem { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--grid); }
+  .problem:first-of-type { border-top: 0; padding-top: 0; }
+  .sev { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #fff; margin-top: 1px; }
+  .sev.critical { background: var(--critical); } .sev.serious { background: var(--serious); color: #0b0b0b; }
+  .sev.warning { background: var(--warning); color: #0b0b0b; } .sev.info { background: var(--axis); color: var(--ink); }
+  .problem .body { flex: 1; min-width: 0; }
+  .problem .title { font-weight: 600; }
+  .problem .detail { color: var(--ink2); font-size: 13px; }
+  button { font: inherit; border: 1px solid var(--border); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 7px 12px; cursor: pointer; white-space: nowrap; }
+  button:hover:not(:disabled) { background: var(--wash); }
+  button.primary { background: var(--btn); color: var(--btn-ink); border-color: var(--btn); }
+  button.primary:hover:not(:disabled) { opacity: 0.85; background: var(--btn); }
+  button:disabled { opacity: 0.5; cursor: default; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; }
+  .actionline { margin-top: 10px; font-size: 13px; min-height: 20px; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--ink2); margin-bottom: 4px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+  .legend i.tick { width: 3px; height: 10px; }
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; height: 200px; }
+  .tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; font-size: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.15); display: none; white-space: nowrap; z-index: 2; }
+  .tip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  details { margin-top: 8px; font-size: 12px; }
+  details summary { cursor: pointer; color: var(--ink2); }
+  table { border-collapse: collapse; width: 100%; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 3px 8px; border-bottom: 1px solid var(--grid); }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--ink2); font-weight: 500; }
+  .log { font: 12px/1.5 ui-monospace, Consolas, monospace; color: var(--ink2); max-height: 230px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
+  .ev { padding: 4px 0; border-top: 1px solid var(--grid); font-size: 13px; }
+  .ev:first-child { border-top: 0; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Internet Fix</h1>
+    <span class="muted" id="updated">Connecting…</span>
+  </header>
+
+  <div class="card banner">
+    <div class="badge off" id="badge">…</div>
+    <div>
+      <b id="headline">Measuring the connection…</b>
+      <div class="muted" id="subline">The first reading takes about 20 seconds.</div>
+    </div>
+  </div>
+
+  <div class="tiles">
+    <div class="card tile"><div class="label">Router reply</div><div class="value" id="t-gw">–</div><div class="sub" id="t-gw-sub"></div></div>
+    <div class="card tile"><div class="label">Internet reply</div><div class="value" id="t-net">–</div><div class="sub" id="t-net-sub"></div></div>
+    <div class="card tile"><div class="label">This PC is downloading</div><div class="value" id="t-down">–</div><div class="sub" id="t-up"></div></div>
+    <div class="card tile"><div class="label">Wi-Fi signal</div><div class="value" id="t-sig">–</div><div class="sub" id="t-wifi"></div></div>
+    <div class="card tile"><div class="label">Speed test</div><div class="value" id="t-speed">–</div><div class="sub" id="t-speed-sub">Not run yet</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <h2>Problems and fixes</h2>
+    <div id="problems" class="muted">Checking…</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Reply time, last 10 minutes</h2>
+      <div class="legend">
+        <span><i style="background:var(--s1)"></i>Router</span>
+        <span><i style="background:var(--s2)"></i>Internet</span>
+        <span><i class="tick" style="background:var(--critical)"></i>Lost ping (no reply)</span>
+      </div>
+      <div class="chart" id="c-lat"></div>
+      <details><summary>Show as table</summary><div id="tb-lat"></div></details>
+    </div>
+    <div class="card">
+      <h2>Traffic on this PC, last 10 minutes</h2>
+      <div class="legend">
+        <span><i style="background:var(--s1)"></i>Download</span>
+        <span><i style="background:var(--s2)"></i>Upload</span>
+      </div>
+      <div class="chart" id="c-tr"></div>
+      <details><summary>Show as table</summary><div id="tb-tr"></div></details>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <h2>Tools</h2>
+    <div class="tools">
+      <button data-act="fix_internet" title="Tries gentle fixes first and checks after each: clear DNS cache, renew IP address, reconnect Wi-Fi, and last, restart the Wi-Fi card. Stops as soon as the internet is fine.">Fix slow internet (step by step)</button>
+      <button data-act="restart_wifi" title="Turns the Wi-Fi card off and on. Wi-Fi drops for about 10 seconds.">Restart Wi-Fi</button>
+      <button data-act="flush_dns" title="Clears saved website addresses. Harmless.">Clear DNS cache</button>
+      <button data-act="renew_ip" title="Asks the router for a fresh address. Wi-Fi pauses for a few seconds.">Renew IP address</button>
+      <button data-act="speed_test" title="Downloads up to 20 MB to measure speed. Takes up to 20 seconds.">Run speed test</button>
+    </div>
+    <div class="actionline muted" id="actionline"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>What was done from this page</h2>
+      <div id="events" class="muted">Nothing yet.</div>
+    </div>
+    <div class="card">
+      <h2>Background watchdog <span class="muted" id="wd-state" style="font-weight:400"></span></h2>
+      <div class="log" id="wd-log">–</div>
+    </div>
+  </div>
+</main>
+
+<script>
+const TOKEN = '__TOKEN__';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtTime = ms => new Date(ms).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+let busy = false, failCount = 0, charts = {};
+
+function niceMax(v, floor) {
+  v = Math.max(v, floor);
+  const p = Math.pow(10, Math.floor(Math.log10(v)));
+  for (const m of [1, 2, 4, 10]) if (v <= m * p) return m * p;
+  return 10 * p;
+}
+
+// Line chart: one y-axis, crosshair tooltip, direct labels at the line ends.
+function drawChart(host, times, series, unit, floor, lostSeries) {
+  const W = host.clientWidth || 500, H = 200, L = 58, R = 62, T = 10, B = 22;
+  const n = times.length;
+  let max = 0;
+  series.forEach(s => s.data.forEach(v => { if (v != null && v > max) max = v; }));
+  max = niceMax(max, floor);
+  const t0 = n ? times[n - 1] - 600000 : 0, t1 = n ? times[n - 1] : 1;
+  const x = t => L + (W - L - R) * (t - t0) / (t1 - t0);
+  const y = v => T + (H - T - B) * (1 - v / max);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  for (let i = 0; i <= 4; i++) {
+    const v = max * i / 4, yy = y(v);
+    svg += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="var(${i ? '--grid' : '--axis'})" stroke-width="1"/>`;
+    svg += `<text x="${L - 6}" y="${yy + 4}" text-anchor="end" font-size="11" fill="var(--ink2)">${+v.toFixed(2)}${i === 4 ? ' ' + unit : ''}</text>`;
+  }
+ if (n) {
+    for (let m = 0; m <= 10; m += 2) {
+      const t = t1 - m * 60000;
+      svg += `<text x="${x(t)}" y="${H - 6}" text-anchor="${m === 0 ? 'end' : 'middle'}" font-size="11" fill="var(--ink2)">${m === 0 ? 'now' : '-' + m + ' min'}</text>`;
+    }
+  }
+  if (lostSeries) {
+    lostSeries.forEach(s => s.data.forEach((v, i) => {
+      if (v == null && times[i] >= t0) svg += `<line x1="${x(times[i])}" x2="${x(times[i])}" y1="${T}" y2="${T + 10}" stroke="var(--critical)" stroke-width="2"/>`;
+    }));
+  }
+  const ends = [];
+  series.forEach(s => {
+    let d = '', pen = false, last = null;
+    s.data.forEach((v, i) => {
+      if (v == null || times[i] < t0) { pen = false; return; }
+      d += (pen ? 'L' : 'M') + x(times[i]).toFixed(1) + ' ' + y(Math.min(v, max)).toFixed(1);
+      pen = true; last = { v, i };
+    });
+    svg += `<path d="${d}" fill="none" stroke="var(${s.color})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (last && last.i === n - 1) ends.push({ yy: y(Math.min(last.v, max)), text: s.name, color: s.color });
+  });
+  // direct labels, pushed apart when they would collide
+  ends.sort((a, b) => a.yy - b.yy);
+  for (let i = 1; i < ends.length; i++) if (ends[i].yy - ends[i - 1].yy < 13) ends[i].yy = ends[i - 1].yy + 13;
+  if (ends.length && ends[ends.length - 1].yy > H - B) ends[ends.length - 1].yy = H - B;
+  for (let i = ends.length - 2; i >= 0; i--) if (ends[i + 1].yy - ends[i].yy < 13) ends[i].yy = ends[i + 1].yy - 13;
+  ends.forEach(e => {
+    svg += `<circle cx="${W - R}" cy="${Math.min(e.yy, H - B)}" r="4" fill="var(${e.color})" stroke="var(--surface)" stroke-width="2"/>`;
+    svg += `<text x="${W - R + 8}" y="${Math.min(e.yy, H - B) + 4}" font-size="11" fill="var(--ink2)">${e.text}</text>`;
+  });
+  svg += `<line class="cross" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--axis)" stroke-width="1" visibility="hidden"/>`;
+  svg += `<rect class="hit" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/></svg><div class="tip"></div>`;
+  const hoverX = host._hoverX;
+  host.innerHTML = svg;
+  host._data = { times, series, unit, x, t0, W };
+  if (!host._bound) {
+    host._bound = true;
+    host.addEventListener('mousemove', ev => { host._hoverX = ev.clientX; showTip(host); });
+    host.addEventListener('mouseleave', () => { host._hoverX = null; showTip(host); });
+  }
+  host._hoverX = hoverX;
+  showTip(host);
+}
+
+function showTip(host) {
+  const d = host._data, tip = host.querySelector('.tip'), cross = host.querySelector('.cross'), svgEl = host.querySelector('svg');
+  if (!d || !tip) return;
+  if (host._hoverX == null || !d.times.length) { tip.style.display = 'none'; cross.setAttribute('visibility', 'hidden'); return; }
+  const box = svgEl.getBoundingClientRect();
+  const px = (host._hoverX - box.left) * d.W / box.width;
+  let best = -1, bd = 1e9;
+  d.times.forEach((t, i) => { if (t < d.t0) return; const dist = Math.abs(d.x(t) - px); if (dist < bd) { bd = dist; best = i; } });
+  if (best < 0 || bd > 30) { tip.style.display = 'none'; cross.setAttribute('visibility', 'hidden'); return; }
+  const cx = d.x(d.times[best]);
+  cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.setAttribute('visibility', 'visible');
+  tip.innerHTML = `<div class="muted">${fmtTime(d.times[best])}</div>` + d.series.map(s =>
+    `<div><i style="background:var(${s.color})"></i>${s.name}: <b>${s.data[best] == null ? 'no reply' : s.data[best] + ' ' + d.unit}</b></div>`).join('');
+  tip.style.display = 'block';
+  const left = cx * box.width / d.W;
+  tip.style.left = Math.min(Math.max(left + 12, 0), box.width - tip.offsetWidth) + 'px';
+  tip.style.top = '10px';
+}
+
+function tableHtml(times, cols, unit) {
+  const from = Math.max(0, times.length - 15);
+  let h = `<table><tr><th>Time</th>${cols.map(c => `<th>${c.name} (${unit})</th>`).join('')}</tr>`;
+  for (let i = times.length - 1; i >= from; i--)
+    h += `<tr><td>${fmtTime(times[i])}</td>${cols.map(c => `<td>${c.data[i] == null ? 'no reply' : c.data[i]}</td>`).join('')}</tr>`;
+  return h + '</table>';
+}
+
+function setBusy(b) {
+  busy = b;
+  document.querySelectorAll('button[data-act]').forEach(el => el.disabled = b);
+}
+
+async function runAction(name) {
+  if (busy) return;
+  setBusy(true);
+  $('actionline').textContent = 'Starting…';
+  try {
+    const r = await fetch('/api/action?name=' + encodeURIComponent(name), { method: 'POST', headers: { 'X-Token': TOKEN } });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); $('actionline').textContent = j.error || 'Could not start the action.'; setBusy(false); }
+  } catch (e) { $('actionline').textContent = 'The dashboard service did not answer.'; setBusy(false); }
+}
+document.addEventListener('click', ev => { const b = ev.target.closest('button[data-act]'); if (b) runAction(b.dataset.act); });
+
+const sevIcon = { critical: '!', serious: '!', warning: '!', info: 'i' };
+
+function render(data) {
+  const s = data.state || {}, a = data.action || {};
+  $('updated').textContent = s.time ? 'Updated ' + s.time + ' · refreshes every 2 seconds' : 'Starting…';
+
+  // action status
+  if (a.status === 'running') { setBusy(true); $('actionline').textContent = a.message ? 'Working: ' + a.message : 'Working… this can take up to 30 seconds, and the page may pause while Wi-Fi reconnects.'; }
+  else { if (busy) setBusy(false); if (a.status === 'done') $('actionline').textContent = (a.ok ? '✓ ' : '✕ ') + a.message; }
+
+  if (s.starting || !s.hist) return;
+
+  // banner
+  const badge = $('badge');
+  const map = { good: ['good', '✓', 'Connection looks good'], warn: ['warn', '!', 'Working, with something to look at'], bad: ['bad', '!', 'There is a problem with the connection'] };
+  const m = map[s.status] || ['off', '…', 'Measuring…'];
+  badge.className = 'badge ' + m[0]; badge.textContent = m[1]; $('headline').textContent = m[2];
+  $('subline').textContent = s.connected
+    ? `${s.ssid || 'Wi-Fi'} · ${s.band || '?'} · channel ${s.channel || '?'} · link ${s.rate || '?'} Mbps · router ${s.gateway}`
+    : 'Not connected to a Wi-Fi network.';
+
+  // tiles
+  const ms = v => v == null ? '–' : `${v} <small>ms</small>`;
+  $('t-gw').innerHTML = ms(s.gw.median); $('t-gw-sub').textContent = `${s.gw.loss}% lost in last 30 s`;
+  $('t-net').innerHTML = ms(s.net.median); $('t-net-sub').textContent = `${s.net.loss}% lost in last 30 s`;
+  $('t-down').innerHTML = `${s.down} <small>Mbps</small>`; $('t-up').textContent = `Uploading ${s.up} Mbps`;
+  $('t-sig').innerHTML = s.signal == null ? '–' : `${s.signal}<small>%</small>`;
+  $('t-wifi').textContent = s.dnsMs == null ? '' : 'Name lookup: ' + (s.dnsMs < 0 ? 'failed' : s.dnsMs + ' ms');
+  if (data.speed) { $('t-speed').innerHTML = `${data.speed.mbps} <small>Mbps</small>`; $('t-speed-sub').textContent = 'Measured at ' + data.speed.time; }
+
+  // problems
+  const ps = s.problems || [];
+  $('problems').className = ps.length ? '' : 'muted';
+  $('problems').innerHTML = ps.length ? ps.map(p => `
+    <div class="problem">
+      <div class="sev ${p.sev}">${sevIcon[p.sev] || '!'}</div>
+      <div class="body"><div class="title">${esc(p.title)}</div><div class="detail">${esc(p.detail)}</div></div>
+      ${p.fix ? `<button class="primary" data-act="${esc(p.fix)}" ${busy ? 'disabled' : ''}>${esc(p.fixLabel)}</button>` : ''}
+    </div>`).join('') : 'No problems detected.';
+
+  // charts and tables
+  const h = s.hist;
+  const lat = [{ name: 'Router', color: '--s1', data: h.gw }, { name: 'Internet', color: '--s2', data: h.net }];
+  const tr = [{ name: 'Download', color: '--s1', data: h.down }, { name: 'Upload', color: '--s2', data: h.up }];
+  drawChart($('c-lat'), h.t, lat, 'ms', 50, lat);
+  drawChart($('c-tr'), h.t, tr, 'Mbps', 1, null);
+  if ($('tb-lat').parentElement.open) $('tb-lat').innerHTML = tableHtml(h.t, lat, 'ms');
+  if ($('tb-tr').parentElement.open) $('tb-tr').innerHTML = tableHtml(h.t, tr, 'Mbps');
+
+  // events and watchdog
+  const ev = data.events || [];
+  $('events').className = ev.length ? '' : 'muted';
+  $('events').innerHTML = ev.length ? ev.map(e => `<div class="ev"><span class="muted">${esc(e.time)}</span> ${e.ok ? '✓' : '✕'} ${esc(e.text)}</div>`).join('') : 'Nothing yet.';
+  const wd = s.watchdog || {};
+  const stateText = { Running: 'running', Ready: 'stopped', Disabled: 'disabled', NotInstalled: 'not installed' }[wd.state] || '';
+  $('wd-state').textContent = stateText ? `· ${stateText} · ${wd.restartsToday} automatic fix${wd.restartsToday === 1 ? '' : 'es'} today` : '';
+  $('wd-log').textContent = (wd.log && wd.log.length) ? wd.log.slice().reverse().join('\n') : 'No log lines yet.';
+}
+
+async function poll() {
+  try {
+    const r = await fetch('/api/state', { cache: 'no-store' });
+    render(await r.json());
+    failCount = 0;
+  } catch (e) {
+    failCount++;
+    if (failCount >= 3) {
+      $('updated').textContent = 'No answer from the dashboard service';
+      $('badge').className = 'badge off'; $('badge').textContent = '…';
+      $('headline').textContent = 'The dashboard service is not answering';
+      $('subline').textContent = 'If this stays, run install.ps1 in G:\\internet_fix to start it again.';
+    }
+  }
+  setTimeout(poll, 2000);
+}
+poll();
+</script>
+</body>
+</html>
