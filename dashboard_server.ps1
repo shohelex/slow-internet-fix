@@ -6,7 +6,8 @@
 
 param(
     [string]$AdapterName = 'Wi-Fi',
-    [int]$Port = 8765
+    [int]$Port = 8765,
+    [int]$MonthStartDay = 1   # day of the month your data plan starts (1-28), for "This month"
 )
 
 $ErrorActionPreference = 'Continue'
@@ -14,6 +15,7 @@ $Root      = $PSScriptRoot
 $LogFile   = Join-Path $Root 'watchdog.log'
 $ServerLog = Join-Path $Root 'dashboard_server.log'
 $HtmlFile  = Join-Path $Root 'dashboard.html'
+$UsageFile = Join-Path $Root 'data_usage.json'
 
 function Write-ServerLog([string]$Text) {
     try { Add-Content -Path $ServerLog -Value ("{0}  {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $Text) -Encoding UTF8 } catch { }
@@ -82,6 +84,67 @@ $lastRx = $null; $lastTx = $null; $lastAt = $null
 $tick = 0
 try { Resolve-DnsName 'example.com' -Type A -DnsOnly -ErrorAction SilentlyContinue | Out-Null } catch { }
 
+# --- data used: totals per day, kept in data_usage.json so they survive restarts.
+# Windows keeps a byte counter for each network card from the moment it starts. Each
+# reading adds what the counters grew since the last one. The last readings are saved
+# too, so a dashboard restart picks up where it left off. Only physical cards count
+# (Wi-Fi and cable); virtual ones (VPN, VMware, WSL) carry the same traffic again.
+$Inv = [Globalization.CultureInfo]::InvariantCulture
+function Get-SignInTime {
+    try {
+        $me = [Security.Principal.WindowsIdentity]::GetCurrent().Name.Split('\')[-1]
+        $t = Get-CimInstance Win32_LogonSession -Filter 'LogonType=2 OR LogonType=10 OR LogonType=11' -ErrorAction Stop |
+            Where-Object { (Get-CimAssociatedInstance -InputObject $_ -ResultClassName Win32_Account -ErrorAction SilentlyContinue).Name -contains $me } |
+            ForEach-Object { $_.StartTime } | Sort-Object -Descending | Select-Object -First 1
+        if ($t) { return [datetime]$t }
+    } catch { }
+    try {
+        $e = Get-Process explorer -ErrorAction Stop | Where-Object { $_.SessionId -eq (Get-Process -Id $PID).SessionId } | Sort-Object StartTime | Select-Object -First 1
+        if ($e) { return $e.StartTime }
+    } catch { }
+    return Get-Date
+}
+function Save-Usage {
+    try {
+        $cut = (Get-Date).AddDays(-400).ToString('yyyy-MM-dd')
+        foreach ($k in @($usage.days.Keys)) { if ($k -lt $cut) { $usage.days.Remove($k) } }
+        $tmp = "$UsageFile.tmp"
+        [IO.File]::WriteAllText($tmp, (ConvertTo-Json -InputObject $usage -Depth 4 -Compress))
+        Move-Item -LiteralPath $tmp -Destination $UsageFile -Force
+    } catch { }
+}
+function Sum-Usage([datetime]$From) {
+    $k0 = $From.ToString('yyyy-MM-dd'); $rx = [long]0; $tx = [long]0
+    foreach ($k in $usage.days.Keys) { if ($k -ge $k0) { $rx += $usage.days[$k].rx; $tx += $usage.days[$k].tx } }
+    return @{ rx = $rx; tx = $tx }
+}
+
+$bootTime = $null
+try { $bootTime = (Get-CimInstance Win32_OperatingSystem -ErrorAction Stop).LastBootUpTime } catch { }
+$bootKey = ''; if ($bootTime) { $bootKey = $bootTime.ToString('s') }
+$signIn = Get-SignInTime
+$usage = @{ started = (Get-Date).ToString('yyyy-MM-dd'); boot = $bootKey; counters = @{}; days = @{}
+            session = @{ key = $signIn.ToString('s'); rx = [long]0; tx = [long]0 } }
+$usageFirstRun = $true
+try {
+    if (Test-Path $UsageFile) {
+        $j = Get-Content $UsageFile -Raw -Encoding UTF8 | ConvertFrom-Json
+        $usageFirstRun = $false
+        if ($j.started) { $usage.started = [string]$j.started }
+        if ($j.days) { foreach ($p in $j.days.PSObject.Properties) { $usage.days[$p.Name] = @{ rx = [long]$p.Value.rx; tx = [long]$p.Value.tx } } }
+        # The counters start again from zero when Windows starts, so old readings only
+        # count when Windows has not restarted since.
+        if ($j.counters -and [string]$j.boot -eq $bootKey) {
+            foreach ($p in $j.counters.PSObject.Properties) { $usage.counters[$p.Name] = @{ rx = [long]$p.Value.rx; tx = [long]$p.Value.tx } }
+        }
+        if ($j.session -and [string]$j.session.key -eq $usage.session.key) {
+            $usage.session.rx = [long]$j.session.rx; $usage.session.tx = [long]$j.session.tx
+        }
+    }
+} catch { }
+$cardNames = @()
+$useObj = $null
+
 while ($true) {
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
     try {
@@ -101,6 +164,57 @@ while ($true) {
             $lastRx = $st.BytesReceived; $lastTx = $st.BytesSent; $lastAt = $now
         } else { $lastRx = $null }
         $connected = [bool]$gateway
+
+        # --- data used, every 10 s; saved every 30 s
+        # Windows' own 64-bit counters (the .NET ones can wrap at 4 GB on older systems).
+        try {
+            $uNow = Get-Date
+            if ($tick % 5 -eq 0) {
+                $dayKey = $uNow.ToString('yyyy-MM-dd')
+                $ids = @{}
+                foreach ($ad in @(Get-NetAdapter -Physical -ErrorAction Stop)) { $ids[[string]$ad.Name] = ([string]$ad.InterfaceGuid).ToLower() }
+                $cardNames = @($ids.Keys | Sort-Object)
+                $stats = @()
+                if ($ids.Count) { $stats = @(Get-NetAdapterStatistics -Name $cardNames -ErrorAction SilentlyContinue) }
+                foreach ($as in $stats) {
+                    $id = $ids[[string]$as.Name]
+                    if (-not $id) { continue }
+                    $rx = [long]$as.ReceivedBytes; $tx = [long]$as.SentBytes
+                    $prev = $usage.counters[$id]
+                    if ($prev -and $rx -ge $prev.rx -and $tx -ge $prev.tx) { $dRx = $rx - $prev.rx; $dTx = $tx - $prev.tx }
+                    elseif ($prev -or -not $usageFirstRun -or ($bootTime -and $bootTime.Date -eq $uNow.Date)) {
+                        # The counter started again (Windows or the card restarted): all of it is new.
+                        # On the very first run, the counters are only counted when Windows started today.
+                        $dRx = $rx; $dTx = $tx
+                    } else { $dRx = 0; $dTx = 0 }
+                    $usage.counters[$id] = @{ rx = $rx; tx = $tx }
+                    if ($dRx -or $dTx) {
+                        if (-not $usage.days.ContainsKey($dayKey)) { $usage.days[$dayKey] = @{ rx = [long]0; tx = [long]0 } }
+                        $usage.days[$dayKey].rx += $dRx; $usage.days[$dayKey].tx += $dTx
+                        $usage.session.rx += $dRx; $usage.session.tx += $dTx
+                    }
+                }
+                $usageFirstRun = $false
+            }
+            if ($tick % 15 -eq 0) { Save-Usage }
+
+            $today = $uNow.Date
+            $fdw = [int][Globalization.CultureInfo]::CurrentCulture.DateTimeFormat.FirstDayOfWeek
+            $weekStart = $today.AddDays(-((7 + [int]$today.DayOfWeek - $fdw) % 7))
+            $monthStart = New-Object DateTime $today.Year, $today.Month, $MonthStartDay
+            if ($today.Day -lt $MonthStartDay) { $monthStart = $monthStart.AddMonths(-1) }
+            $uWeek = Sum-Usage $weekStart; $uWeek.since = $weekStart.ToString('ddd d MMM', $Inv)
+            $uMonth = Sum-Usage $monthStart; $uMonth.since = $monthStart.ToString('d MMM', $Inv)
+            $sessSince = $signIn.ToString('HH:mm', $Inv)
+            if ($signIn.Date -ne $today) { $sessSince = $signIn.ToString('ddd d MMM, HH:mm', $Inv) }
+            $useObj = @{
+                session = @{ rx = $usage.session.rx; tx = $usage.session.tx; since = $sessSince }
+                today = (Sum-Usage $today); week = $uWeek; month = $uMonth
+                started = ([datetime]::ParseExact($usage.started, 'yyyy-MM-dd', $Inv)).ToString('d MMM yyyy', $Inv)
+                startedAfterMonth = ($usage.started -gt $monthStart.ToString('yyyy-MM-dd'))
+                cards = $cardNames
+            }
+        } catch { $S.usageError = "$($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))" }
 
         # --- pings
         $gwMs = $null; $netMs = $null
@@ -225,7 +339,7 @@ while ($true) {
         $obj = @{
             time = (Get-Date -Format 'HH:mm:ss'); adapter = $AdapterName; adapterFound = $adapterFound; connected = $connected
             ssid = $wifi.ssid; band = $wifi.band; channel = $wifi.channel; radio = $wifi.radio; rate = $wifi.rate; signal = $wifi.signal
-            gateway = $gateway; gw = $gs; net = $ns; dnsMs = $dnsMs; down = $down; up = $up
+            gateway = $gateway; gw = $gs; net = $ns; dnsMs = $dnsMs; down = $down; up = $up; usage = $useObj
             status = $status; problems = @($problems)
             watchdog = @{ state = $wd.state; restartsToday = $wd.restartsToday; log = @($wd.log) }
             hist = @{ t = @($tL); gw = @($gwL); net = @($netL); down = @($downL); up = @($upL) }
@@ -382,6 +496,8 @@ function New-WorkerRunspace {
     $rs.SessionStateProxy.SetVariable('S', $S)
     $rs.SessionStateProxy.SetVariable('AdapterName', $AdapterName)
     $rs.SessionStateProxy.SetVariable('LogFile', $LogFile)
+    $rs.SessionStateProxy.SetVariable('UsageFile', $UsageFile)
+    $rs.SessionStateProxy.SetVariable('MonthStartDay', [Math]::Min(28, [Math]::Max(1, $MonthStartDay)))
     return $rs
 }
 

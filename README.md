@@ -26,6 +26,7 @@ Open it with the desktop icon. It opens in its own window (in Edge, when Edge is
 
 - reply time to the router and to the internet, with lost pings marked
 - how much this PC is downloading and uploading
+- data used this session (since you signed in), today, this week and this month
 - Wi-Fi signal, band, channel and link speed
 - the problems it has detected, each with a **Fix** button where a fix exists
 - what was done from the page, and the watchdog's log
@@ -41,6 +42,8 @@ Open it with the desktop icon. It opens in its own window (in Edge, when Edge is
 4. Restart the Wi-Fi card
 
 If all four steps fail, the router or the internet provider is the cause.
+
+**Data used** counts download plus upload on the PC's real network cards (Wi-Fi and cable). Virtual ones such as VPN, VMware or WSL are left out, because the same traffic also passes through a real card. The totals are saved in `data_usage.json`, so they carry on across restarts of the dashboard and of Windows. Traffic from before the first install is not known, so week and month start counting from the install day. Weeks start on the first day of the week set in Windows. If your data plan does not start on the 1st, set `$MonthStartDay` at the top of `dashboard_server.ps1` and run `install.ps1` again.
 
 The page only works on this PC. Other devices on the network cannot open it.
 
@@ -107,4 +110,5 @@ These files are created while the tools run and are not part of the repository:
 | --- | --- |
 | `watchdog.log` | what the watchdog and the Fix buttons did, with times |
 | `dashboard_server.log` | dashboard start-up messages and errors |
+| `data_usage.json` | data used per day, for the **Data used** totals |
 | `install_result.txt` | whether the last install worked |

@@ -41,6 +41,12 @@
   .tile .value { font-size: 26px; font-weight: 600; line-height: 1.2; margin-top: 2px; }
   .tile .value small { font-size: 13px; font-weight: 400; color: var(--ink2); }
   .tile .sub { color: var(--ink2); font-size: 12px; margin-top: 2px; min-height: 17px; }
+  .usage { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .usage > div { border-left: 3px solid var(--grid); padding-left: 12px; }
+  .usage .label { color: var(--ink2); font-size: 12px; }
+  .usage .value { font-size: 24px; font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; }
+  .usage .value small { font-size: 13px; font-weight: 400; color: var(--ink2); }
+  .usage .sub { color: var(--ink2); font-size: 12px; font-variant-numeric: tabular-nums; }
   .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 12px; margin-bottom: 14px; }
   @media (max-width: 480px) { .grid2 { grid-template-columns: 1fr; } }
   .problem { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--grid); }
@@ -104,6 +110,16 @@
     <div id="problems" class="muted">Checking…</div>
   </div>
 
+  <div class="card" style="margin-bottom:14px">
+    <h2>Data used <span class="muted" id="u-note" style="font-weight:400"></span></h2>
+    <div class="usage">
+      <div><div class="label" id="u-session-label">This session</div><div class="value" id="u-session">–</div><div class="sub" id="u-session-sub"></div></div>
+      <div><div class="label">Today</div><div class="value" id="u-today">–</div><div class="sub" id="u-today-sub"></div></div>
+      <div><div class="label" id="u-week-label">This week</div><div class="value" id="u-week">–</div><div class="sub" id="u-week-sub"></div></div>
+      <div><div class="label" id="u-month-label">This month</div><div class="value" id="u-month">–</div><div class="sub" id="u-month-sub"></div></div>
+    </div>
+  </div>
+
   <div class="grid2">
     <div class="card">
       <h2>Reply time, last 10 minutes</h2>
@@ -156,6 +172,15 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmtTime = ms => new Date(ms).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
 let busy = false, failCount = 0, charts = {};
+
+// Bytes as B, KB, MB, GB or TB (1 KB = 1024 bytes, as Windows counts). big = unit in <small>.
+function fmtBytes(b, big) {
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  let i = 0; b = Number(b) || 0;
+  while (b >= 1024 && i < units.length - 1) { b /= 1024; i++; }
+  const n = i === 0 ? String(Math.round(b)) : b < 10 ? b.toFixed(2) : b < 100 ? b.toFixed(1) : String(Math.round(b));
+  return big ? `${n} <small>${units[i]}</small>` : `${n} ${units[i]}`;
+}
 
 function niceMax(v, floor) {
   v = Math.max(v, floor);
@@ -297,6 +322,21 @@ function render(data) {
   $('t-sig').innerHTML = s.signal == null ? '–' : `${s.signal}<small>%</small>`;
   $('t-wifi').textContent = s.dnsMs == null ? '' : 'Name lookup: ' + (s.dnsMs < 0 ? 'failed' : s.dnsMs + ' ms');
   if (data.speed) { $('t-speed').innerHTML = `${data.speed.mbps} <small>Mbps</small>`; $('t-speed-sub').textContent = 'Measured at ' + data.speed.time; }
+
+  // data used
+  const u = s.usage;
+  if (u) {
+    const put = (key, d) => {
+      $('u-' + key).innerHTML = fmtBytes(d.rx + d.tx, true);
+      $('u-' + key + '-sub').textContent = `↓ ${fmtBytes(d.rx)} · ↑ ${fmtBytes(d.tx)}`;
+    };
+    put('session', u.session); put('today', u.today); put('week', u.week); put('month', u.month);
+    $('u-session-label').textContent = `This session · since ${u.session.since}`;
+    $('u-week-label').textContent = `This week · since ${u.week.since}`;
+    $('u-month-label').textContent = `This month · since ${u.month.since}`;
+    $('u-note').textContent = `· download + upload, ${(u.cards || []).join(' and ') || 'all network cards'}` +
+      (u.startedAfterMonth ? ` · counting since ${u.started}` : '');
+  }
 
   // problems
   const ps = s.problems || [];
