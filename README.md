@@ -22,7 +22,7 @@ Both start by themselves when you sign in to Windows.
 
 ## Dashboard
 
-Open it with the desktop icon. It opens in its own window (in Edge, when Edge is installed) and starts the background parts first if they are not running. It refreshes every 2 seconds and shows:
+Open it with the desktop icon. It opens in its own compact window (960 × 800, in Edge when Edge is installed) and starts the background parts first if they are not running. If you resize the window, it opens at your size from then on. It refreshes every 2 seconds and shows:
 
 - reply time to the router and to the internet, with lost pings marked
 - how much this PC is downloading and uploading
@@ -30,6 +30,7 @@ Open it with the desktop icon. It opens in its own window (in Edge, when Edge is
 - Wi-Fi signal, band, channel and link speed
 - the problems it has detected, each with a **Fix** button where a fix exists
 - what was done from the page, and the watchdog's log
+- a **Priority mode** switch (see below)
 - tools: **Fix slow internet**, **Restart Wi-Fi**, **Clear DNS cache**, **Renew IP address**, **Run speed test**
 
 **Problems it detects:** Wi-Fi not connected, unstable link to the router, slow internet beyond the router, slow downloads, slow name lookups (DNS), being on the 2.4 GHz band when 5 GHz is in range, weak signal, this PC using the connection heavily, and the watchdog not running.
@@ -45,6 +46,17 @@ If all four steps fail, the router or the internet provider is the cause.
 
 **Data used** counts download plus upload on the PC's real network cards (Wi-Fi and cable). Virtual ones such as VPN, VMware or WSL are left out, because the same traffic also passes through a real card. The totals are saved in `data_usage.json`, so they carry on across restarts of the dashboard and of Windows. Traffic from before the first install is not known, so week and month start counting from the install day. Weeks start on the first day of the week set in Windows. If your data plan does not start on the 1st, set `$MonthStartDay` at the top of `dashboard_server.ps1` and run `install.ps1` again.
 
+**Priority mode** gets the most out of this PC's Wi-Fi, for uploads and downloads. When you switch it on:
+
+- all of this PC's traffic is tagged for Wi-Fi's faster "video" queue (QoS, DSCP 34). Uploads go out first, and so do the small replies that keep downloads flowing.
+- **Throughput Booster** is turned on (Intel Wi-Fi cards): the card sends in bursts and holds the air longer than other devices.
+- antenna power saving (MIMO power save) is turned off, so all antennas stay awake.
+- Windows Update and Store downloads are held to 10% of the bandwidth while they run in the background.
+
+Wi-Fi drops for about 10 seconds when you switch it, because the card restarts with the new settings. The old settings are saved in `priority_backup.json` and put back when you switch it off. Priority mode stays on after a restart until you switch it off.
+
+The router still decides how it shares the internet between devices, and nothing on the PC can take that over. To guarantee this PC a bigger share, give it high priority in the router's QoS or device priority settings.
+
 The page only works on this PC. Other devices on the network cannot open it.
 
 ## Watchdog
@@ -57,12 +69,14 @@ Once a minute it checks the connection: the router, the internet, and now and th
 2. Renew the IP address
 3. Reconnect to the Wi-Fi network
 
-**When short drops keep coming back** (4 bad checks within 15 minutes, even with good checks in between), it reconnects to the Wi-Fi network straight away. Clearing DNS and renewing the IP cannot help a link that keeps dropping. If the drops return within the hour, it waits longer before the next try: 20, then 40, then 60 minutes.
+**When short drops keep coming back** (4 bad checks within an hour, even with good checks in between), it reconnects to the Wi-Fi network straight away. Clearing DNS and renewing the IP cannot help a link that keeps dropping. If the drops return within the hour, it waits longer before the next try: 20, then 40, then 60 minutes.
+
+**When Wi-Fi is on but not connected** for 3 checks, it reconnects to the network it was last on.
 
 **It does nothing when:**
 
-- Wi-Fi is switched off or not connected
-- the PC is busy downloading (the link works, it is just in use)
+- Wi-Fi is switched off (Wi-Fi button or airplane mode) or the Wi-Fi card is disabled. To stay offline, switch Wi-Fi off; if you only disconnect, the watchdog connects again after 3 minutes.
+- the PC is busy downloading (the link works, it is just in use), unless half or more of the pings to the router are lost
 - the last automatic fix was less than 10 minutes ago (longer if the fixes are not helping)
 
 **It does not restart the Wi-Fi card by itself.** That stays a button on the dashboard (**Restart Wi-Fi**, or the last step of **Fix slow internet**).
@@ -77,7 +91,7 @@ The settings are at the top of `wifi_watchdog.ps1`. After changing them, run `in
 | `$IntervalSec` | `60` | seconds between checks |
 | `$BadChecksToFix` | `3` | bad checks in a row before the automatic fix runs |
 | `$DropChecksToFix` | `4` | bad checks within `$DropWindowMin` that count as repeated drops; `0` turns this off |
-| `$DropWindowMin` | `15` | the window, in minutes, for repeated drops |
+| `$DropWindowMin` | `60` | the window, in minutes, for repeated drops |
 | `$CooldownMin` | `10` | shortest time between two automatic fixes, in minutes |
 | `$MaxCooldownMin` | `60` | the wait grows up to this when the fixes are not helping |
 
@@ -111,4 +125,5 @@ These files are created while the tools run and are not part of the repository:
 | `watchdog.log` | what the watchdog and the Fix buttons did, with times |
 | `dashboard_server.log` | dashboard start-up messages and errors |
 | `data_usage.json` | data used per day, for the **Data used** totals |
+| `priority_backup.json` | the settings from before **Priority mode** was switched on; only there while it is on |
 | `install_result.txt` | whether the last install worked |

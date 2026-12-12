@@ -16,6 +16,7 @@ $LogFile   = Join-Path $Root 'watchdog.log'
 $ServerLog = Join-Path $Root 'dashboard_server.log'
 $HtmlFile  = Join-Path $Root 'dashboard.html'
 $UsageFile = Join-Path $Root 'data_usage.json'
+$PriorityFile = Join-Path $Root 'priority_backup.json'   # exists while priority mode is on
 
 function Write-ServerLog([string]$Text) {
     try { Add-Content -Path $ServerLog -Value ("{0}  {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $Text) -Encoding UTF8 } catch { }
@@ -340,6 +341,7 @@ while ($true) {
             time = (Get-Date -Format 'HH:mm:ss'); adapter = $AdapterName; adapterFound = $adapterFound; connected = $connected
             ssid = $wifi.ssid; band = $wifi.band; channel = $wifi.channel; radio = $wifi.radio; rate = $wifi.rate; signal = $wifi.signal
             gateway = $gateway; gw = $gs; net = $ns; dnsMs = $dnsMs; down = $down; up = $up; usage = $useObj
+            priority = (Test-Path -LiteralPath $PriorityFile)
             status = $status; problems = @($problems)
             watchdog = @{ state = $wd.state; restartsToday = $wd.restartsToday; log = @($wd.log) }
             hist = @{ t = @($tL); gw = @($gwL); net = @($netL); down = @($downL); up = @($upL) }
@@ -358,8 +360,33 @@ while ($true) {
 # ---------------------------------------------------------------- fix thread
 $ActionScript = @'
 param($Name)
-$labels = @{ restart_wifi = 'Restart Wi-Fi'; flush_dns = 'Clear DNS cache'; renew_ip = 'Renew IP address'; prefer_5ghz = 'Switch to 5 GHz'; enable_wifi = 'Reconnect Wi-Fi'; start_watchdog = 'Start watchdog'; speed_test = 'Speed test'; fix_internet = 'Fix slow internet' }
+$labels = @{ restart_wifi = 'Restart Wi-Fi'; flush_dns = 'Clear DNS cache'; renew_ip = 'Renew IP address'; prefer_5ghz = 'Switch to 5 GHz'; enable_wifi = 'Reconnect Wi-Fi'; start_watchdog = 'Start watchdog'; speed_test = 'Speed test'; fix_internet = 'Fix slow internet'; priority_on = 'Priority mode on'; priority_off = 'Priority mode off' }
 $label = $labels[$Name]
+
+# Priority mode: what this PC can do to get more out of its own link. The router decides
+# how it shares the connection between devices; nothing on this PC can take that over.
+#  - tag all of this PC's traffic DSCP 34 (AF41), which Wi-Fi sends in its faster "video"
+#    queue; uploads and the replies that keep downloads going get the air first
+#  - Intel Throughput Booster: the card sends in bursts and holds the air longer
+#  - MIMO power save off: all antennas stay awake
+#  - Windows Update and Store downloads held to 10% while they run in the background
+# The previous values are saved in priority_backup.json and put back when it is switched off.
+$QosName = 'Internet Fix priority'
+$QosKey  = 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\QoS'
+$DoKey   = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization'
+$CardWant    = [ordered]@{ 'Throughput Booster' = 'Enabled';  'MIMO Power Save Mode' = 'No SMPS' }
+$CardDefault = [ordered]@{ 'Throughput Booster' = 'Disabled'; 'MIMO Power Save Mode' = 'Auto SMPS' }
+# Sets card properties without restarting it each time; returns the names it changed.
+function Set-CardProps($Want) {
+    $changed = @()
+    foreach ($k in @($Want.Keys)) {
+        $p = Get-NetAdapterAdvancedProperty -Name $AdapterName -DisplayName $k -ErrorAction SilentlyContinue
+        if (-not $p -or @($p.ValidDisplayValues) -notcontains $Want[$k] -or $p.DisplayValue -eq $Want[$k]) { continue }
+        Set-NetAdapterAdvancedProperty -Name $AdapterName -DisplayName $k -DisplayValue $Want[$k] -NoRestart -ErrorAction Stop
+        $changed += $k
+    }
+    return $changed
+}
 
 # Shows progress on the page while a long fix is running.
 function Set-Progress([string]$Text) {
@@ -477,6 +504,62 @@ try {
                 else { $ok = $false; $msg = "All four steps were tried and the internet is still slow ($($m.text)). The cause is the router or the provider: switch the router off for 30 seconds and on again." }
             }
         }
+        'priority_on' {
+            if (Test-Path -LiteralPath $PriorityFile) { $msg = 'Priority mode is already on.'; break }
+            # Save what is there now, before changing anything, so "off" can put it back.
+            $b = @{ time = (Get-Date -Format 's'); props = @{}; nlaSet = $false; nla = ''; doBgSet = $false; doBg = 0 }
+            $v = (Get-ItemProperty $QosKey -Name 'Do not use NLA' -ErrorAction SilentlyContinue).'Do not use NLA'
+            if ($null -ne $v) { $b.nlaSet = $true; $b.nla = [string]$v }
+            $v = (Get-ItemProperty $DoKey -Name 'DOPercentageMaxBackgroundBandwidth' -ErrorAction SilentlyContinue).DOPercentageMaxBackgroundBandwidth
+            if ($null -ne $v) { $b.doBgSet = $true; $b.doBg = [int]$v }
+            foreach ($k in @($CardWant.Keys)) {
+                $p = Get-NetAdapterAdvancedProperty -Name $AdapterName -DisplayName $k -ErrorAction SilentlyContinue
+                if ($p) { $b.props[$k] = [string]$p.DisplayValue }
+            }
+            [IO.File]::WriteAllText($PriorityFile, (ConvertTo-Json -InputObject $b -Depth 3))
+
+            $done = @()
+            Set-Progress 'Giving this PC''s traffic Wi-Fi priority...'
+            if (-not (Test-Path $QosKey)) { New-Item -Path $QosKey -Force | Out-Null }
+            # Without this, Windows only applies the tag on networks of a work domain.
+            Set-ItemProperty -Path $QosKey -Name 'Do not use NLA' -Value '1' -Type String -ErrorAction Stop
+            Remove-NetQosPolicy -Name $QosName -Confirm:$false -ErrorAction SilentlyContinue
+            New-NetQosPolicy -Name $QosName -IPProtocolMatchCondition Both -DSCPAction 34 -NetworkProfile All -ErrorAction Stop | Out-Null
+            $done += 'Wi-Fi priority for all traffic'
+            if (-not (Test-Path $DoKey)) { New-Item -Path $DoKey -Force | Out-Null }
+            Set-ItemProperty -Path $DoKey -Name 'DOPercentageMaxBackgroundBandwidth' -Value 10 -Type DWord -ErrorAction Stop
+            $done += 'Windows Update held to 10% in the background'
+            $changed = @(Set-CardProps $CardWant)
+            if ($changed.Count) {
+                Set-Progress 'Restarting the Wi-Fi card with the new settings (about 10 seconds)...'
+                Restart-NetAdapter -Name $AdapterName -Confirm:$false -ErrorAction Stop
+                if (-not (Wait-Up)) { $ok = $false }
+                $done += (($changed | ForEach-Object { if ($_ -eq 'MIMO Power Save Mode') { 'antenna power saving off' } else { $_ + ' on' } }) -join ', ')
+            }
+            $msg = 'On: ' + ($done -join '; ') + '.'
+            if (-not $ok) { $msg += ' Wi-Fi has not reconnected yet.' }
+        }
+        'priority_off' {
+            $b = $null
+            if (Test-Path -LiteralPath $PriorityFile) { try { $b = Get-Content -LiteralPath $PriorityFile -Raw | ConvertFrom-Json } catch { } }
+            Set-Progress 'Putting the settings back...'
+            Remove-NetQosPolicy -Name $QosName -Confirm:$false -ErrorAction SilentlyContinue
+            if ($b -and $b.nlaSet) { Set-ItemProperty -Path $QosKey -Name 'Do not use NLA' -Value ([string]$b.nla) -Type String }
+            else { Remove-ItemProperty -Path $QosKey -Name 'Do not use NLA' -ErrorAction SilentlyContinue }
+            if ($b -and $b.doBgSet) { Set-ItemProperty -Path $DoKey -Name 'DOPercentageMaxBackgroundBandwidth' -Value ([int]$b.doBg) -Type DWord }
+            else { Remove-ItemProperty -Path $DoKey -Name 'DOPercentageMaxBackgroundBandwidth' -ErrorAction SilentlyContinue }
+            $want = $CardDefault
+            if ($b -and $b.props) { $want = [ordered]@{}; foreach ($p in $b.props.PSObject.Properties) { $want[$p.Name] = [string]$p.Value } }
+            $changed = @(Set-CardProps $want)
+            if ($changed.Count) {
+                Set-Progress 'Restarting the Wi-Fi card with the old settings (about 10 seconds)...'
+                Restart-NetAdapter -Name $AdapterName -Confirm:$false -ErrorAction Stop
+                if (-not (Wait-Up)) { $ok = $false }
+            }
+            Remove-Item -LiteralPath $PriorityFile -Force -ErrorAction SilentlyContinue
+            $msg = 'Off: the settings are back to how they were.'
+            if (-not $ok) { $msg += ' Wi-Fi has not reconnected yet.' }
+        }
         default { $ok = $false; $msg = "Unknown action '$Name'." }
     }
 } catch {
@@ -497,6 +580,7 @@ function New-WorkerRunspace {
     $rs.SessionStateProxy.SetVariable('AdapterName', $AdapterName)
     $rs.SessionStateProxy.SetVariable('LogFile', $LogFile)
     $rs.SessionStateProxy.SetVariable('UsageFile', $UsageFile)
+    $rs.SessionStateProxy.SetVariable('PriorityFile', $PriorityFile)
     $rs.SessionStateProxy.SetVariable('MonthStartDay', [Math]::Min(28, [Math]::Max(1, $MonthStartDay)))
     return $rs
 }
@@ -506,7 +590,7 @@ $sampler.Runspace = New-WorkerRunspace
 [void]$sampler.AddScript($SamplerScript)
 [void]$sampler.BeginInvoke()
 
-$ValidActions = 'restart_wifi', 'flush_dns', 'renew_ip', 'prefer_5ghz', 'enable_wifi', 'start_watchdog', 'speed_test', 'fix_internet'
+$ValidActions = 'restart_wifi', 'flush_dns', 'renew_ip', 'prefer_5ghz', 'enable_wifi', 'start_watchdog', 'speed_test', 'fix_internet', 'priority_on', 'priority_off'
 $script:worker = $null
 function Start-Fix([string]$Name) {
     if ($S.action.status -eq 'running') { return $false }

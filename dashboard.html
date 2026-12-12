@@ -25,20 +25,20 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
-  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  main { max-width: 1120px; margin: 0 auto; padding: 12px 12px 24px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
   h1 { font-size: 20px; margin: 0; }
   h2 { font-size: 15px; margin: 0 0 10px; }
   .muted { color: var(--ink2); }
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
-  .banner { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .banner { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
   .badge { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 18px; flex: none; }
   .badge.good { background: var(--good); } .badge.warn { background: var(--warning); color: #0b0b0b; }
   .badge.bad { background: var(--critical); } .badge.off { background: var(--axis); }
   .banner b { font-size: 16px; }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 10px; }
   .tile .label { color: var(--ink2); font-size: 12px; }
-  .tile .value { font-size: 26px; font-weight: 600; line-height: 1.2; margin-top: 2px; }
+  .tile .value { font-size: 22px; font-weight: 600; line-height: 1.2; margin-top: 2px; }
   .tile .value small { font-size: 13px; font-weight: 400; color: var(--ink2); }
   .tile .sub { color: var(--ink2); font-size: 12px; margin-top: 2px; min-height: 17px; }
   .usage { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
@@ -47,7 +47,7 @@
   .usage .value { font-size: 24px; font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; }
   .usage .value small { font-size: 13px; font-weight: 400; color: var(--ink2); }
   .usage .sub { color: var(--ink2); font-size: 12px; font-variant-numeric: tabular-nums; }
-  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 10px; margin-bottom: 10px; }
   @media (max-width: 480px) { .grid2 { grid-template-columns: 1fr; } }
   .problem { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--grid); }
   .problem:first-of-type { border-top: 0; padding-top: 0; }
@@ -63,12 +63,23 @@
   button.primary:hover:not(:disabled) { opacity: 0.85; background: var(--btn); }
   button:disabled { opacity: 0.5; cursor: default; }
   .tools { display: flex; flex-wrap: wrap; gap: 8px; }
+  .prio { display: flex; gap: 14px; align-items: flex-start; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--grid); }
+  .prio .detail { color: var(--ink2); font-size: 13px; }
+  .switch { position: relative; flex: none; width: 46px; height: 26px; margin-top: 1px; }
+  .switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 1; }
+  .switch input:disabled { cursor: default; }
+  .switch span { position: absolute; inset: 0; border-radius: 13px; background: var(--axis); transition: background .15s; }
+  .switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  .switch input:checked + span { background: var(--good); }
+  .switch input:checked + span::after { transform: translateX(20px); }
+  .switch input:focus-visible + span { outline: 2px solid var(--s1); outline-offset: 2px; }
+  .switch input:disabled + span { opacity: .5; }
   .actionline { margin-top: 10px; font-size: 13px; min-height: 20px; }
   .legend { display: flex; gap: 14px; font-size: 12px; color: var(--ink2); margin-bottom: 4px; flex-wrap: wrap; }
   .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
   .legend i.tick { width: 3px; height: 10px; }
   .chart { position: relative; }
-  .chart svg { display: block; width: 100%; height: 200px; }
+  .chart svg { display: block; width: 100%; height: 170px; }
   .tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; font-size: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.15); display: none; white-space: nowrap; z-index: 2; }
   .tip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
   details { margin-top: 8px; font-size: 12px; }
@@ -77,7 +88,7 @@
   th, td { text-align: right; padding: 3px 8px; border-bottom: 1px solid var(--grid); }
   th:first-child, td:first-child { text-align: left; }
   th { color: var(--ink2); font-weight: 500; }
-  .log { font: 12px/1.5 ui-monospace, Consolas, monospace; color: var(--ink2); max-height: 230px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
+  .log { font: 12px/1.5 ui-monospace, Consolas, monospace; color: var(--ink2); max-height: 200px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
   .ev { padding: 4px 0; border-top: 1px solid var(--grid); font-size: 13px; }
   .ev:first-child { border-top: 0; }
 </style>
@@ -105,12 +116,12 @@
     <div class="card tile"><div class="label">Speed test</div><div class="value" id="t-speed">–</div><div class="sub" id="t-speed-sub">Not run yet</div></div>
   </div>
 
-  <div class="card" style="margin-bottom:14px">
+  <div class="card" style="margin-bottom:10px">
     <h2>Problems and fixes</h2>
     <div id="problems" class="muted">Checking…</div>
   </div>
 
-  <div class="card" style="margin-bottom:14px">
+  <div class="card" style="margin-bottom:10px">
     <h2>Data used <span class="muted" id="u-note" style="font-weight:400"></span></h2>
     <div class="usage">
       <div><div class="label" id="u-session-label">This session</div><div class="value" id="u-session">–</div><div class="sub" id="u-session-sub"></div></div>
@@ -142,8 +153,15 @@
     </div>
   </div>
 
-  <div class="card" style="margin-bottom:14px">
+  <div class="card" style="margin-bottom:10px">
     <h2>Tools</h2>
+    <div class="prio">
+      <label class="switch" title="Switch priority mode on or off"><input type="checkbox" id="prio" role="switch" aria-labelledby="prio-title"><span></span></label>
+      <div>
+        <b id="prio-title">Priority mode</b> <span class="muted" id="prio-state"></span>
+        <div class="detail">Gets the most out of this PC's Wi-Fi for uploads and downloads: its traffic goes in Wi-Fi's faster priority queue, the card sends in bursts (Throughput Booster) with all antennas awake, and Windows Update is held to 10% while it downloads in the background. Wi-Fi drops for about 10 seconds when you switch it. The router still decides how it shares the internet between devices; for a guarantee, give this PC high priority in the router's QoS settings.</div>
+      </div>
+    </div>
     <div class="tools">
       <button data-act="fix_internet" title="Tries gentle fixes first and checks after each: clear DNS cache, renew IP address, reconnect Wi-Fi, and last, restart the Wi-Fi card. Stops as soon as the internet is fine.">Fix slow internet (step by step)</button>
       <button data-act="restart_wifi" title="Turns the Wi-Fi card off and on. Wi-Fi drops for about 10 seconds.">Restart Wi-Fi</button>
@@ -191,7 +209,7 @@ function niceMax(v, floor) {
 
 // Line chart: one y-axis, crosshair tooltip, direct labels at the line ends.
 function drawChart(host, times, series, unit, floor, lostSeries) {
-  const W = host.clientWidth || 500, H = 200, L = 58, R = 62, T = 10, B = 22;
+  const W = host.clientWidth || 500, H = 170, L = 58, R = 62, T = 10, B = 22;
   const n = times.length;
   let max = 0;
   series.forEach(s => s.data.forEach(v => { if (v != null && v > max) max = v; }));
@@ -280,6 +298,7 @@ function tableHtml(times, cols, unit) {
 function setBusy(b) {
   busy = b;
   document.querySelectorAll('button[data-act]').forEach(el => el.disabled = b);
+  $('prio').disabled = b;
 }
 
 async function runAction(name) {
@@ -292,6 +311,7 @@ async function runAction(name) {
   } catch (e) { $('actionline').textContent = 'The dashboard service did not answer.'; setBusy(false); }
 }
 document.addEventListener('click', ev => { const b = ev.target.closest('button[data-act]'); if (b) runAction(b.dataset.act); });
+$('prio').addEventListener('change', ev => runAction(ev.target.checked ? 'priority_on' : 'priority_off'));
 
 const sevIcon = { critical: '!', serious: '!', warning: '!', info: 'i' };
 
@@ -304,6 +324,11 @@ function render(data) {
   else { if (busy) setBusy(false); if (a.status === 'done') $('actionline').textContent = (a.ok ? '✓ ' : '✕ ') + a.message; }
 
   if (s.starting || !s.hist) return;
+
+  // priority mode switch: follows the PC's real state, except while it is being changed
+  const switching = a.status === 'running' && /^priority_/.test(a.name || '');
+  if (!switching) $('prio').checked = !!s.priority;
+  $('prio-state').textContent = switching ? '· switching…' : (s.priority ? '· on' : '· off');
 
   // banner
   const badge = $('badge');
@@ -384,6 +409,21 @@ async function poll() {
   setTimeout(poll, 2000);
 }
 poll();
+
+// Window size: compact (960 x 800) by default, or the size you last gave the window.
+// Only in the app window (the launcher opens it as ...#app), never in a normal browser tab.
+if (location.hash === '#app') {
+  let size = { w: 960, h: 800 };
+  try { const s = JSON.parse(localStorage.getItem('windowSize') || 'null'); if (s && s.w >= 400 && s.h >= 300) size = s; } catch (e) { }
+  let applying = true, saveTimer = null;
+  try { window.resizeTo(size.w, size.h); } catch (e) { }
+  setTimeout(() => { applying = false; }, 1500);
+  window.addEventListener('resize', () => {
+    if (applying) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => localStorage.setItem('windowSize', JSON.stringify({ w: window.outerWidth, h: window.outerHeight })), 600);
+  });
+}
 </script>
 </body>
 </html>

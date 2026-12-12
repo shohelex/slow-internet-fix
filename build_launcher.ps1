@@ -146,7 +146,7 @@ static class Launcher
             string edge = Path.Combine(root, @"Microsoft\Edge\Application\msedge.exe");
             if (File.Exists(edge))
             {
-                Process.Start(edge, "--app=" + Url + " --window-size=1180,920");
+                Process.Start(edge, "--app=" + Url + "#app --window-size=960,800");
                 return;
             }
         }
